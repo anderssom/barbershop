@@ -25,6 +25,9 @@
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
+  "lint-staged": {
+    "*.{js,ts,tsx}": "eslint --fix"
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -36,6 +39,7 @@
     "git-commit-msg-linter": "^5.0.8",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
+    "prettier": "^3.8.1",
     "prisma": "^7.3.0",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
