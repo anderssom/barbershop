@@ -1,7 +1,5 @@
 const SectionTitle = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-muted-foreground mb-3 text-sm font-semibold">
-    {children}
-  </h2>
+  <h2 className="mb-4 text-lg font-semibold">{children}</h2>
 );
 
 export default SectionTitle;

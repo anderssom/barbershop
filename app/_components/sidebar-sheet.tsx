@@ -24,19 +24,14 @@ import { signOut, useSession } from "next-auth/react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import SignInDialog from "./sign-in-dialog";
 
-const SidebarSheet = ({ className }: { className?: string }) => {
+const SidebarSheet = () => {
   const { data } = useSession();
   const handleLogoutClick = () => signOut();
 
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button
-          size="icon"
-          variant="outline"
-          className={className}
-          aria-label="Abrir menu"
-        >
+        <Button size="icon" variant="outline" aria-label="Abrir menu">
           <MenuIcon />
         </Button>
       </SheetTrigger>

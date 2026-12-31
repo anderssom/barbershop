@@ -4,7 +4,9 @@ import {
   formatTime,
   getAvailableTimes,
   getDayRange,
+  isBookable,
   isValidDay,
+  MAX_DAYS_AHEAD,
   TIME_LIST,
   toBookingDate,
 } from "./schedule";
@@ -37,6 +39,15 @@ test("remove horários ocupados", () => {
 test("remove horários que já passaram", () => {
   const now = toBookingDate(DAY, "17:10");
   assert.deepEqual(getAvailableTimes(DAY, [], now), ["17:30", "18:00"]);
+});
+
+test("só reserva até o limite de antecedência", () => {
+  const now = toBookingDate(DAY, "09:00");
+  const inDays = (days: number) => new Date(now.getTime() + days * 86_400_000);
+  assert.ok(!isBookable(now, now));
+  assert.ok(isBookable(inDays(MAX_DAYS_AHEAD), now));
+  assert.ok(!isBookable(inDays(MAX_DAYS_AHEAD + 1), now));
+  assert.deepEqual(getAvailableTimes("2099-01-01", [], now), []);
 });
 
 test("o intervalo do dia cobre a noite no Brasil", () => {

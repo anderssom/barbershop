@@ -16,11 +16,11 @@ const formSchema = z.object({
   }),
 });
 
-const Search = () => {
+const Search = ({ defaultValue = "" }: { defaultValue?: string }) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: "",
+      title: defaultValue,
     },
   });
   const router = useRouter();
@@ -39,7 +39,9 @@ const Search = () => {
             <FormItem className="w-full">
               <FormControl>
                 <Input
-                  placeholder="Faça sua busca..."
+                  type="search"
+                  aria-label="Buscar barbearia"
+                  placeholder="Nome, endereço ou serviço"
                   {...field}
                   className="w-full"
                 />

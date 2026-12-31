@@ -10,6 +10,9 @@ export const TIME_LIST = Array.from({ length: 21 }, (_, i) => {
   return `${hour}:${String(minutes % 60).padStart(2, "0")}`;
 });
 
+/** Até quantos dias à frente o cliente pode reservar. */
+export const MAX_DAYS_AHEAD = 60;
+
 /** Converte dia ("2026-01-31") e horário ("09:30") no instante exato. */
 export const toBookingDate = (day: string, time: string) =>
   new Date(`${day}T${time}:00${UTC_OFFSET}`);
@@ -26,7 +29,12 @@ export const getDayRange = (day: string) => {
   return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
 };
 
-/** Horários do dia que ainda não passaram e não estão ocupados. */
+/** O horário ainda não passou e está dentro do prazo de antecedência. */
+export const isBookable = (date: Date, now = new Date()) =>
+  date > now &&
+  date.getTime() <= now.getTime() + MAX_DAYS_AHEAD * 24 * 60 * 60 * 1000;
+
+/** Horários do dia que podem ser reservados e não estão ocupados. */
 export const getAvailableTimes = (
   day: string,
   bookedDates: Date[],
@@ -35,7 +43,7 @@ export const getAvailableTimes = (
   const booked = new Set(bookedDates.map((date) => date.getTime()));
   return TIME_LIST.filter((time) => {
     const date = toBookingDate(day, time);
-    return date > now && !booked.has(date.getTime());
+    return isBookable(date, now) && !booked.has(date.getTime());
   });
 };
 

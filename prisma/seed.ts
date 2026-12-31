@@ -20,6 +20,11 @@ async function main() {
   try {
     console.log("🔌 Conectado ao banco");
 
+    if ((await prisma.barbershop.count()) > 0) {
+      console.log("Já existem barbearias cadastradas; nada foi criado.");
+      return;
+    }
+
     const images = [
       "https://utfs.io/f/c97a2dc9-cf62-468b-a851-bfd2bdde775f-16p.png",
       "https://utfs.io/f/45331760-899c-4b4b-910e-e00babb6ed81-16q.png",
@@ -59,30 +64,56 @@ async function main() {
       "Avenida Clássica, 707",
     ];
 
+    const descriptions = [
+      "Ambiente retrô, com cadeiras clássicas e corte feito sem pressa.",
+      "Cortes clássicos e modernos, com acabamento caprichado.",
+      "Especialista em barba feita na navalha, com toalha quente.",
+      "Corte e barba para quem gosta de um visual bem cuidado.",
+      "Barbearia de bairro para todas as idades.",
+      "Cortes na tesoura e barba desenhada.",
+      "Atendimento com hora marcada em um espaço confortável.",
+      "Corte, barba e sobrancelha com atenção aos detalhes.",
+      "Degradês, riscos e cortes atuais.",
+      "Tradição no corte social e na barba completa.",
+    ];
+
+    // os nomes batem com os atalhos de app/_constants/search.ts
     const services = [
       {
         name: "Corte de Cabelo",
         price: new Prisma.Decimal(60),
-        description: "Corte de cabelo moderno",
-        imageUrl: images[0],
+        description: "Corte na máquina ou na tesoura",
+        imageUrl: "/servicos/cabelo.svg",
       },
       {
         name: "Barba",
         price: new Prisma.Decimal(40),
         description: "Barba feita com navalha",
-        imageUrl: images[1],
+        imageUrl: "/servicos/barba.svg",
       },
       {
-        name: "Pézinho",
+        name: "Acabamento",
         price: new Prisma.Decimal(35),
-        description: "Aparagem de pés de cabelo",
-        imageUrl: images[2],
+        description: "Pezinho e contornos alinhados",
+        imageUrl: "/servicos/acabamento.svg",
       },
       {
         name: "Sobrancelha",
         price: new Prisma.Decimal(20),
         description: "Design de sobrancelha",
-        imageUrl: images[3],
+        imageUrl: "/servicos/sobrancelha.svg",
+      },
+      {
+        name: "Massagem",
+        price: new Prisma.Decimal(50),
+        description: "Massagem relaxante no rosto e no couro cabeludo",
+        imageUrl: "/servicos/massagem.svg",
+      },
+      {
+        name: "Hidratação",
+        price: new Prisma.Decimal(25),
+        description: "Hidratação para cabelo e barba",
+        imageUrl: "/servicos/hidratacao.svg",
       },
     ];
 
@@ -93,7 +124,7 @@ async function main() {
           address: addresses[i],
           imageUrl: images[i],
           phones: ["(11) 99999-9999"],
-          description: "Lorem ipsum dolor sit amet...",
+          description: descriptions[i],
         },
       });
 
@@ -110,6 +141,7 @@ async function main() {
     console.log("🌱 Seed executado com sucesso!");
   } catch (error) {
     console.error("❌ Erro ao executar seed:", error);
+    process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
   }

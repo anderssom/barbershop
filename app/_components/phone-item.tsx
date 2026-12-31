@@ -19,14 +19,22 @@ const PhoneItem = ({ phone }: PhoneItemProps) => {
   };
 
   return (
-    <div className="flex justify-between">
-      {/* ESQUERDA */}
+    <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
-        <SmartphoneIcon />
-        <p className="text-sm">{phone}</p>
+        <SmartphoneIcon className="text-primary" size={18} aria-hidden />
+        <a
+          href={`tel:+55${phone.replace(/\D/g, "")}`}
+          className="text-sm underline-offset-4 hover:underline"
+        >
+          {phone}
+        </a>
       </div>
-      {/* DIREITA */}
-      <Button variant="outline" size="sm" onClick={handleCopyPhoneClick}>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={`Copiar o telefone ${phone}`}
+        onClick={handleCopyPhoneClick}
+      >
         Copiar
       </Button>
     </div>

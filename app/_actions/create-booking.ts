@@ -5,7 +5,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { authOptions } from "../_lib/auth";
 import { db } from "../_lib/prisma";
-import { isValidDay, TIME_LIST, toBookingDate } from "../_lib/schedule";
+import {
+  isBookable,
+  isValidDay,
+  TIME_LIST,
+  toBookingDate,
+} from "../_lib/schedule";
 
 const createBookingSchema = z.object({
   serviceId: z.uuid(),
@@ -30,8 +35,8 @@ export const createBooking = async (
 
   const { serviceId, day, time } = parsed.data;
   const date = toBookingDate(day, time);
-  if (date <= new Date()) {
-    return { ok: false, message: "Esse horário já passou." };
+  if (!isBookable(date)) {
+    return { ok: false, message: "Esse horário não está disponível." };
   }
 
   const service = await db.barbershopService.findUnique({

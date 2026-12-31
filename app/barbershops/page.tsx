@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Prisma } from "@prisma/client";
+import Link from "next/link";
 import BarbershopGrid from "../_components/barbershop-grid";
 import Header from "../_components/header";
 import Search from "../_components/search";
-import SectionTitle from "../_components/section-title";
+import { Button } from "../_components/ui/button";
 import { db } from "../_lib/prisma";
 
 export const metadata: Metadata = { title: "Barbearias" };
@@ -19,7 +20,12 @@ const BarbershopsPage = async ({ searchParams }: BarbershopsPageProps) => {
 
   const where: Prisma.BarbershopWhereInput = {};
   if (title) {
-    where.name = { contains: title, mode: "insensitive" };
+    const contains = { contains: title, mode: "insensitive" as const };
+    where.OR = [
+      { name: contains },
+      { address: contains },
+      { services: { some: { name: contains } } },
+    ];
   }
   if (service) {
     where.services = {
@@ -37,15 +43,20 @@ const BarbershopsPage = async ({ searchParams }: BarbershopsPageProps) => {
     <>
       <Header />
       <main className="mx-auto max-w-5xl space-y-6 p-5">
-        <Search />
+        <Search key={title} defaultValue={title} />
         <section>
-          <SectionTitle>
+          <h1 className="mb-4 text-lg font-semibold">
             {term ? <>Resultados para &quot;{term}&quot;</> : "Barbearias"}
-          </SectionTitle>
+          </h1>
           {barbershops.length > 0 ? (
             <BarbershopGrid barbershops={barbershops} />
           ) : (
-            <p>Nenhuma barbearia encontrada. Tente outro nome ou serviço.</p>
+            <div className="space-y-4">
+              <p>Nenhuma barbearia encontrada. Tente outro nome ou serviço.</p>
+              <Button variant="secondary" asChild>
+                <Link href="/barbershops">Ver todas as barbearias</Link>
+              </Button>
+            </div>
           )}
         </section>
       </main>

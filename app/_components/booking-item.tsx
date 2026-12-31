@@ -1,14 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteBooking } from "../_actions/delete-booking";
 import type { UserBooking } from "../_data/get-user-bookings";
 import { formatDayNumber, formatMonth, formatTime } from "../_lib/schedule";
+import AddressLink from "./address-link";
 import BookingSummary from "./booking-summary";
 import PhoneItem from "./phone-item";
-import { Avatar, AvatarImage } from "./ui/avatar";
+import Photo from "./photo";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -63,9 +63,14 @@ const BookingItem = ({ booking }: { booking: UserBooking }) => {
             {statusBadge}
             <h3 className="font-semibold">{service.name}</h3>
             <div className="flex items-center gap-2">
-              <Avatar className="size-6">
-                <AvatarImage src={barbershop.imageUrl} alt="" />
-              </Avatar>
+              <div className="relative size-6 shrink-0 overflow-hidden rounded-full">
+                <Photo
+                  alt=""
+                  src={barbershop.imageUrl}
+                  sizes="24px"
+                  className="object-cover"
+                />
+              </div>
               <p className="truncate text-sm">{barbershop.name}</p>
             </div>
           </div>
@@ -83,23 +88,17 @@ const BookingItem = ({ booking }: { booking: UserBooking }) => {
         </SheetHeader>
 
         <div className="space-y-6 px-5">
-          <div className="relative flex h-44 items-end p-4">
-            <Image
-              alt=""
-              src="/map.png"
-              fill
-              sizes="384px"
-              className="rounded-xl object-cover"
-            />
-            <Card className="relative w-full flex-row items-center gap-3 px-4 py-3">
-              <Avatar>
-                <AvatarImage src={barbershop.imageUrl} alt="" />
-              </Avatar>
-              <div className="min-w-0">
-                <h3 className="truncate font-bold">{barbershop.name}</h3>
-                <p className="truncate text-xs">{barbershop.address}</p>
-              </div>
-            </Card>
+          <div className="space-y-3">
+            <div className="relative aspect-[39/25] overflow-hidden rounded-xl">
+              <Photo
+                alt=""
+                src={barbershop.imageUrl}
+                sizes="390px"
+                className="object-cover"
+              />
+            </div>
+            <h3 className="font-bold">{barbershop.name}</h3>
+            <AddressLink address={barbershop.address} />
           </div>
 
           {statusBadge}

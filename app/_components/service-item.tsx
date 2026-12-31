@@ -1,6 +1,6 @@
 "use client";
 
-import { format, startOfToday } from "date-fns";
+import { addDays, format, startOfToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { createBooking } from "../_actions/create-booking";
 import { fetchAvailableTimes } from "../_actions/get-available-times";
 import { formatPrice } from "../_lib/format-price";
-import { toBookingDate } from "../_lib/schedule";
+import { MAX_DAYS_AHEAD, toBookingDate } from "../_lib/schedule";
 import BookingSummary from "./booking-summary";
 import Photo from "./photo";
 import SignInDialog from "./sign-in-dialog";
@@ -123,7 +123,6 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold">{formatPrice(service.price)}</p>
           <Button
-            variant="secondary"
             size="sm"
             onClick={handleBookingClick}
             disabled={status === "loading"}
@@ -146,7 +145,11 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
             selected={selectedDay}
             onSelect={loadTimes}
             startMonth={startOfToday()}
-            disabled={{ before: startOfToday() }}
+            endMonth={addDays(startOfToday(), MAX_DAYS_AHEAD)}
+            disabled={{
+              before: startOfToday(),
+              after: addDays(startOfToday(), MAX_DAYS_AHEAD),
+            }}
             className="border-y p-5"
           />
 

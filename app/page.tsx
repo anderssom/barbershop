@@ -24,19 +24,33 @@ const Home = async () => {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-5xl space-y-6 p-5">
-        <div>
-          <h1 className="text-xl font-bold">
-            {firstName ? `Olá, ${firstName}!` : "Olá, bem-vindo!"}
-          </h1>
-          <p className="text-muted-foreground first-letter:uppercase">
-            {formatFullDay(new Date())}
-          </p>
+      <main className="mx-auto max-w-5xl space-y-10 p-5 md:pt-10">
+        <div className="grid items-center gap-x-10 gap-y-6 md:grid-cols-2">
+          {/* SVG animado: o otimizador de imagens não se aplica */}
+          <Image
+            alt=""
+            src="/noren.svg"
+            width={480}
+            height={300}
+            priority
+            unoptimized
+            className="-mt-5 h-44 w-full object-cover object-top md:order-last md:mt-0 md:h-auto"
+          />
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <h1 className="font-display text-3xl leading-tight text-balance md:text-4xl">
+                Seu corte, com hora marcada
+              </h1>
+              <p className="text-muted-foreground">
+                {firstName ? `Olá, ${firstName}!` : "Olá, bem-vindo!"} Hoje é{" "}
+                {formatFullDay(new Date())}.
+              </p>
+            </div>
+            <Search />
+          </div>
         </div>
 
-        <Search />
-
-        <div className="flex gap-3 overflow-x-auto [scrollbar-width:none]">
+        <div className="flex flex-wrap gap-2">
           {quickSearchOptions.map(({ title, imageUrl }) => (
             <Button key={title} variant="secondary" asChild>
               <Link href={`/barbershops?service=${encodeURIComponent(title)}`}>
@@ -45,18 +59,6 @@ const Home = async () => {
               </Link>
             </Button>
           ))}
-        </div>
-
-        {/* o PNG tem margem transparente; a escala a corta */}
-        <div className="relative aspect-[7/3] max-w-md overflow-hidden rounded-xl">
-          <Image
-            alt="Agende nos melhores com FSW Barber"
-            src="/banner-01.png"
-            fill
-            priority
-            sizes="448px"
-            className="scale-[1.13] object-cover"
-          />
         </div>
 
         {confirmed.length > 0 && (

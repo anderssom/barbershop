@@ -79,6 +79,8 @@ model BarbershopService {
   barbershopId String
   barbershop   Barbershop @relation(fields: [barbershopId], references: [id])
   bookings     Booking[]
+
+  @@index([barbershopId])
 }
 
 model Booking {
@@ -90,4 +92,7 @@ model Booking {
   date      DateTime
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
+
+  @@index([userId, date])
+  @@index([serviceId, date])
 }

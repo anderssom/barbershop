@@ -23,7 +23,7 @@ const BarbershopItem = ({ barbershop }: BarbershopItemProps) => (
       <p className="text-muted-foreground truncate text-sm">
         {barbershop.address}
       </p>
-      <Button variant="secondary" className="mt-3 w-full" asChild>
+      <Button className="mt-3 w-full" asChild>
         <Link
           href={`/barbershops/${barbershop.id}`}
           aria-label={`Reservar na ${barbershop.name}`}
