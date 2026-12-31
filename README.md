@@ -2,7 +2,7 @@
 
 Agendamento online para barbearias. O cliente escolhe a barbearia, o serviço e o horário, entra com a conta Google e reserva.
 
-Site: https://barbershop-zeta-eight.vercel.app
+Site: https://japabarbershop.vercel.app
 
 Feito com Next.js 16, React 19, Tailwind CSS 4, Prisma 7, PostgreSQL (Supabase) e NextAuth 4.
 

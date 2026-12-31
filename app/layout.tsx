@@ -17,6 +17,7 @@ const dela = Dela_Gothic_One({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://japabarbershop.vercel.app"),
   title: { default: "Japa Barbershop", template: "%s | Japa Barbershop" },
   description: "Encontre uma barbearia e agende seu horário online.",
 };
