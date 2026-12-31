@@ -1,19 +1,16 @@
 import Image from "next/image";
-import { Card, CardContent } from "./ui/card";
-import { Button } from "./ui/button";
-import { MenuIcon } from "lucide-react";
+import Link from "next/link";
+import SidebarSheet from "./sidebar-sheet";
 
-const Header = () => {
-  return (
-    <Card>
-      <CardContent className="p-5 flex flex-row items-center justify-between">
-        <Image alt="FSWC Barber" src="/Logo.png" height={18} width={120} />
-        <Button size="icon" variant="outline">
-          <MenuIcon />
-        </Button>
-      </CardContent>
-    </Card>
-  );
-};
+const Header = () => (
+  <header className="bg-card border-b">
+    <div className="mx-auto flex max-w-5xl items-center justify-between p-5">
+      <Link href="/">
+        <Image alt="FSW Barber" src="/Logo.png" height={20} width={120} />
+      </Link>
+      <SidebarSheet />
+    </div>
+  </header>
+);
 
 export default Header;

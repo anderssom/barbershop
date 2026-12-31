@@ -26,7 +26,7 @@ const Search = () => {
   const router = useRouter();
 
   const handleSubmit = (data: z.infer<typeof formSchema>) => {
-    router.push(`/barbershops?title=${data.title}`);
+    router.push(`/barbershops?title=${encodeURIComponent(data.title)}`);
   };
 
   return (
@@ -48,7 +48,7 @@ const Search = () => {
             </FormItem>
           )}
         />
-        <Button type="submit">
+        <Button type="submit" aria-label="Buscar">
           <SearchIcon />
         </Button>
       </form>

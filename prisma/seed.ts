@@ -1,23 +1,22 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
+import { PrismaClient, Prisma } from "@prisma/client";
+import type { ClientConfig } from "pg";
 
-const connectionString = process.env.DATABASE_URL;
-// Add sslmode to accept self-signed certificates
-const sslConnectionString = connectionString?.includes('?') 
-  ? `${connectionString}&sslmode=require`
-  : `${connectionString}?sslmode=require`;
-const pool = new Pool({ 
-  connectionString: sslConnectionString,
-});
-const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({
-  adapter,
-  log: ["query", "info", "warn", "error"],
-});
+async function getPgAdapter() {
+  const pgConnectionString = await import("pg-connection-string");
+  const { PrismaPg } = await import("@prisma/adapter-pg");
 
-async function seedDatabase() {
+  const connectionString = pgConnectionString.parse(
+    process.env.DATABASE_URL!,
+  ) as ClientConfig;
+
+  return new PrismaPg(connectionString);
+}
+
+async function main() {
+  const adapter = await getPgAdapter();
+  const prisma = new PrismaClient({ adapter });
+
   try {
     console.log("🔌 Conectado ao banco");
 
@@ -61,10 +60,30 @@ async function seedDatabase() {
     ];
 
     const services = [
-      { name: "Corte de Cabelo", price: 60, description: "Corte de cabelo moderno", imageUrl: images[0] },
-      { name: "Barba", price: 40, description: "Barba feita com navalha", imageUrl: images[1] },
-      { name: "Pézinho", price: 35, description: "Aparagem de pés de cabelo", imageUrl: images[2] },
-      { name: "Sobrancelha", price: 20, description: "Design de sobrancelha", imageUrl: images[3] },
+      {
+        name: "Corte de Cabelo",
+        price: new Prisma.Decimal(60),
+        description: "Corte de cabelo moderno",
+        imageUrl: images[0],
+      },
+      {
+        name: "Barba",
+        price: new Prisma.Decimal(40),
+        description: "Barba feita com navalha",
+        imageUrl: images[1],
+      },
+      {
+        name: "Pézinho",
+        price: new Prisma.Decimal(35),
+        description: "Aparagem de pés de cabelo",
+        imageUrl: images[2],
+      },
+      {
+        name: "Sobrancelha",
+        price: new Prisma.Decimal(20),
+        description: "Design de sobrancelha",
+        imageUrl: images[3],
+      },
     ];
 
     for (let i = 0; i < 10; i++) {
@@ -96,5 +115,7 @@ async function seedDatabase() {
   }
 }
 
-seedDatabase();
-
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

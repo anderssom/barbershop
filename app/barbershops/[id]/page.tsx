@@ -1,112 +1,102 @@
+import { ChevronLeftIcon, MapPinIcon } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
 import PhoneItem from "@/app/_components/phone-item";
+import Photo from "@/app/_components/photo";
+import SectionTitle from "@/app/_components/section-title";
 import ServiceItem from "@/app/_components/service-item";
 import SidebarSheet from "@/app/_components/sidebar-sheet";
 import { Button } from "@/app/_components/ui/button";
-import { Sheet, SheetTrigger } from "@/app/_components/ui/sheet";
-import db from "@/app/_lib/prisma";
-import { ChevronLeftIcon, MapPinIcon, MenuIcon, StarIcon } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { db } from "@/app/_lib/prisma";
 
 interface BarbershopPageProps {
-  params: {
-    id: string;
-  };
+  params: Promise<{ id: string }>;
 }
 
-const BarbershopPage = async ({ params }: BarbershopPageProps) => {
-  // chamar o meu banco de dados
-  const barbershop = await db.barbershop.findUnique({
-    where: {
-      id: params.id,
-    },
-    include: {
-      services: true,
-    },
-  });
+const getBarbershop = cache((id: string) =>
+  db.barbershop.findUnique({
+    where: { id },
+    include: { services: { orderBy: { name: "asc" } } },
+  }),
+);
 
-  if (!barbershop) {
-    return notFound();
-  }
+export const generateMetadata = async ({
+  params,
+}: BarbershopPageProps): Promise<Metadata> => {
+  const barbershop = await getBarbershop((await params).id);
+  return { title: barbershop?.name ?? "Barbearia não encontrada" };
+};
+
+const BarbershopPage = async ({ params }: BarbershopPageProps) => {
+  const barbershop = await getBarbershop((await params).id);
+  if (!barbershop) notFound();
 
   return (
-    <div>
-      {/* IMAGEM */}
-      <div className="relative h-[250px] w-full">
-        <Image
+    <main className="mx-auto max-w-5xl">
+      <div className="relative h-64 md:h-80">
+        <Photo
           alt={barbershop.name}
-          src={barbershop?.imageUrl}
-          fill
+          src={barbershop.imageUrl}
+          priority
+          sizes="(min-width: 1024px) 1024px, 100vw"
           className="object-cover"
         />
-
         <Button
           size="icon"
           variant="secondary"
-          className="absolute left-4 top-4"
+          className="absolute top-5 left-5"
           asChild
         >
-          <Link href="/">
+          <Link href="/" aria-label="Voltar para o início">
             <ChevronLeftIcon />
           </Link>
         </Button>
-
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button
-              size="icon"
-              variant="outline"
-              className="absolute right-4 top-4"
-            >
-              <MenuIcon />
-            </Button>
-          </SheetTrigger>
-          <SidebarSheet />
-        </Sheet>
+        <SidebarSheet className="bg-background dark:bg-background absolute top-5 right-5" />
       </div>
 
-      {/* TÍTULO */}
-      <div className="border-b border-solid p-5">
-        <h1 className="mb-3 text-xl font-bold">{barbershop.name}</h1>
-        <div className="mb-2 flex items-center gap-2">
+      <div className="border-b p-5">
+        <h1 className="mb-2 text-xl font-bold">{barbershop.name}</h1>
+        <p className="flex items-center gap-2 text-sm">
           <MapPinIcon className="text-primary" size={18} />
-          <p className="text-sm">{barbershop?.address}</p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <StarIcon className="fill-primary text-primary" size={18} />
-          <p className="text-sm">5,0 (499 avaliações)</p>
-        </div>
+          {barbershop.address}
+        </p>
       </div>
 
-      {/* DESCRIÇÃO */}
-      <div className="space-y-2 border-b border-solid p-5">
-        <h2 className="text-xs font-bold uppercase text-gray-400">Sobre nós</h2>
-        <p className="text-justify text-sm">{barbershop?.description}</p>
-      </div>
+      <section className="border-b p-5">
+        <SectionTitle>Sobre nós</SectionTitle>
+        <p className="max-w-prose text-sm">{barbershop.description}</p>
+      </section>
 
-      {/* SERVIÇOS */}
-      <div className="space-y-3 border-b border-solid p-5">
-        <h2 className="text-xs font-bold uppercase text-gray-400">Serviços</h2>
-        <div className="space-y-3">
+      <section className="border-b p-5">
+        <SectionTitle>Serviços</SectionTitle>
+        <div className="grid gap-3 md:grid-cols-2">
           {barbershop.services.map((service) => (
             <ServiceItem
               key={service.id}
-              barbershop={JSON.parse(JSON.stringify(barbershop))}
-              service={JSON.parse(JSON.stringify(service))}
+              barbershop={{ name: barbershop.name }}
+              service={{
+                id: service.id,
+                name: service.name,
+                description: service.description,
+                imageUrl: service.imageUrl,
+                price: service.price.toNumber(),
+              }}
             />
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* CONTATO */}
-      <div className="space-y-3 p-5">
-        {barbershop.phones.map((phone) => (
-          <PhoneItem key={phone} phone={phone} />
-        ))}
-      </div>
-    </div>
+      <section className="p-5">
+        <SectionTitle>Contato</SectionTitle>
+        <div className="max-w-md space-y-3">
+          {barbershop.phones.map((phone) => (
+            <PhoneItem key={phone} phone={phone} />
+          ))}
+        </div>
+      </section>
+    </main>
   );
 };
 

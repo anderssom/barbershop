@@ -1,61 +1,55 @@
-import BarbershopItem from "../_components/barbershop-item";
+import type { Metadata } from "next";
+import { Prisma } from "@prisma/client";
+import BarbershopGrid from "../_components/barbershop-grid";
 import Header from "../_components/header";
 import Search from "../_components/search";
-import db from "../_lib/prisma";
+import SectionTitle from "../_components/section-title";
+import { db } from "../_lib/prisma";
+
+export const metadata: Metadata = { title: "Barbearias" };
 
 interface BarbershopsPageProps {
-  searchParams: {
-    title?: string;
-    service?: string;
-  };
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 const BarbershopsPage = async ({ searchParams }: BarbershopsPageProps) => {
+  const params = await searchParams;
+  const title = [params.title].flat()[0];
+  const service = [params.service].flat()[0];
+
+  const where: Prisma.BarbershopWhereInput = {};
+  if (title) {
+    where.name = { contains: title, mode: "insensitive" };
+  }
+  if (service) {
+    where.services = {
+      some: { name: { contains: service, mode: "insensitive" } },
+    };
+  }
+
   const barbershops = await db.barbershop.findMany({
-    where: {
-      OR: [
-        searchParams?.title
-          ? {
-              name: {
-                contains: searchParams?.title,
-                mode: "insensitive",
-              },
-            }
-          : {},
-        searchParams.service
-          ? {
-              services: {
-                some: {
-                  name: {
-                    contains: searchParams.service,
-                    mode: "insensitive",
-                  },
-                },
-              },
-            }
-          : {},
-      ],
-    },
+    where,
+    orderBy: { name: "asc" },
   });
+  const term = [title, service].filter(Boolean).join(", ");
 
   return (
-    <div>
+    <>
       <Header />
-      <div className="my-6 px-5">
+      <main className="mx-auto max-w-5xl space-y-6 p-5">
         <Search />
-      </div>
-      <div className="px-5">
-        <h2 className="mb-3 mt-6 text-xs font-bold uppercase text-gray-400">
-          Resultados para &quot;{searchParams?.title || searchParams?.service}
-          &quot;
-        </h2>
-        <div className="grid grid-cols-2 gap-4">
-          {barbershops.map((barbershop) => (
-            <BarbershopItem key={barbershop.id} barbershop={barbershop} />
-          ))}
-        </div>
-      </div>
-    </div>
+        <section>
+          <SectionTitle>
+            {term ? <>Resultados para &quot;{term}&quot;</> : "Barbearias"}
+          </SectionTitle>
+          {barbershops.length > 0 ? (
+            <BarbershopGrid barbershops={barbershops} />
+          ) : (
+            <p>Nenhuma barbearia encontrada. Tente outro nome ou serviço.</p>
+          )}
+        </section>
+      </main>
+    </>
   );
 };
 

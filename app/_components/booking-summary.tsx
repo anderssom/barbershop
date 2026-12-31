@@ -1,11 +1,10 @@
-import { format } from "date-fns";
-import { Card, CardContent } from "./ui/card";
-import { Barbershop, BarbershopService } from "@prisma/client";
-import { ptBR } from "date-fns/locale";
+import { formatPrice } from "../_lib/format-price";
+import { formatDay, formatTime } from "../_lib/schedule";
+import { Card } from "./ui/card";
 
 interface BookingSummaryProps {
-  service: Pick<BarbershopService, "name" | "price">;
-  barbershop: Pick<Barbershop, "name">;
+  service: { name: string; price: number };
+  barbershop: { name: string };
   selectedDate: Date;
 }
 
@@ -14,38 +13,24 @@ const BookingSummary = ({
   barbershop,
   selectedDate,
 }: BookingSummaryProps) => {
+  const rows = [
+    ["Data", formatDay(selectedDate)],
+    ["Horário", formatTime(selectedDate)],
+    ["Barbearia", barbershop.name],
+  ];
+
   return (
-    <Card>
-      <CardContent className="space-y-3 p-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold">{service.name}</h2>
-          <p className="text-sm font-bold">
-            {Intl.NumberFormat("pt-BR", {
-              style: "currency",
-              currency: "BRL",
-            }).format(Number(service.price))}
-          </p>
+    <Card className="gap-3 p-3">
+      <div className="flex items-center justify-between font-bold">
+        <h3>{service.name}</h3>
+        <p className="text-sm">{formatPrice(service.price)}</p>
+      </div>
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex justify-between text-sm">
+          <p className="text-muted-foreground">{label}</p>
+          <p>{value}</p>
         </div>
-
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm text-gray-400">Data</h2>
-          <p className="text-sm">
-            {format(selectedDate, "d 'de' MMMM", {
-              locale: ptBR,
-            })}
-          </p>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm text-gray-400">Horário</h2>
-          <p className="text-sm">{format(selectedDate, "HH:mm")}</p>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm text-gray-400">Barbearia</h2>
-          <p className="text-sm">{barbershop.name}</p>
-        </div>
-      </CardContent>
+      ))}
     </Card>
   );
 };

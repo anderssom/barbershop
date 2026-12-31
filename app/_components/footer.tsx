@@ -1,17 +1,9 @@
-import { Card, CardContent } from "./ui/card";
-
-const Footer = () => {
-  return (
-    <footer>
-      <Card>
-        <CardContent className="px-5 py-6">
-          <p className="text-sm text-gray-400">
-            © 2023 Copyright <span className="font-bold">FSW Barber</span>
-          </p>
-        </CardContent>
-      </Card>
-    </footer>
-  );
-};
+const Footer = () => (
+  <footer className="bg-card mt-10 border-t">
+    <p className="text-muted-foreground mx-auto max-w-5xl px-5 py-6 text-sm">
+      © {new Date().getFullYear()} <span className="font-bold">FSW Barber</span>
+    </p>
+  </footer>
+);
 
 export default Footer;

@@ -1,55 +1,52 @@
+import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
-import Header from "../_components/header";
-import { authOptions } from "../_lib/auth";
-import { notFound } from "next/navigation";
 import BookingItem from "../_components/booking-item";
-import { getConfirmedBookings } from "../_data/get-confirmed-bookings";
-import { getConcludedBookings } from "../_data/get-concluded-bookings";
+import GoogleSignInButton from "../_components/google-sign-in-button";
+import Header from "../_components/header";
+import SectionTitle from "../_components/section-title";
+import { getUserBookings } from "../_data/get-user-bookings";
+import { authOptions } from "../_lib/auth";
+
+export const metadata: Metadata = { title: "Agendamentos" };
 
 const Bookings = async () => {
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
-    // TODO: mostrar pop-up de login
-    return notFound();
-  }
-  const confirmedBookings = await getConfirmedBookings();
-  const concludedBookings = await getConcludedBookings();
+  const { confirmed, concluded } = await getUserBookings();
+  const sections = [
+    { title: "Confirmados", bookings: confirmed },
+    { title: "Finalizados", bookings: concluded },
+  ].filter(({ bookings }) => bookings.length > 0);
 
   return (
     <>
       <Header />
-      <div className="space-y-3 p-5">
+      <main className="mx-auto max-w-5xl space-y-6 p-5">
         <h1 className="text-xl font-bold">Agendamentos</h1>
-        {confirmedBookings.length === 0 && concludedBookings.length === 0 && (
-          <p className="text-gray-400">Você não tem agendamentos.</p>
+
+        {!session?.user && (
+          <div className="space-y-4">
+            <p>Faça login para ver seus agendamentos.</p>
+            <GoogleSignInButton />
+          </div>
         )}
-        {confirmedBookings.length > 0 && (
-          <>
-            <h2 className="mb-3 mt-6 text-xs font-bold uppercase text-gray-400">
-              Confirmados
-            </h2>
-            {confirmedBookings.map((booking) => (
-              <BookingItem
-                key={booking.id}
-                booking={JSON.parse(JSON.stringify(booking))}
-              />
-            ))}
-          </>
+
+        {session?.user && sections.length === 0 && (
+          <p className="text-muted-foreground">
+            Você ainda não tem agendamentos.
+          </p>
         )}
-        {concludedBookings.length > 0 && (
-          <>
-            <h2 className="mb-3 mt-6 text-xs font-bold uppercase text-gray-400">
-              Finalizados
-            </h2>
-            {concludedBookings.map((booking) => (
-              <BookingItem
-                key={booking.id}
-                booking={JSON.parse(JSON.stringify(booking))}
-              />
-            ))}
-          </>
-        )}
-      </div>
+
+        {sections.map(({ title, bookings }) => (
+          <section key={title}>
+            <SectionTitle>{title}</SectionTitle>
+            <div className="grid gap-3 md:grid-cols-2">
+              {bookings.map((booking) => (
+                <BookingItem key={booking.id} booking={booking} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </main>
     </>
   );
 };

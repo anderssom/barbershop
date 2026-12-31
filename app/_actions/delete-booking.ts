@@ -1,13 +1,28 @@
 "use server";
 
+import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
+import { authOptions } from "../_lib/auth";
 import { db } from "../_lib/prisma";
 
 export const deleteBooking = async (bookingId: string) => {
-  await db.booking.delete({
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    throw new Error("Usuário não autenticado");
+  }
+
+  // só o dono cancela, e só reservas que ainda não aconteceram
+  const { count } = await db.booking.deleteMany({
     where: {
-      id: bookingId,
+      id: String(bookingId),
+      userId: session.user.id,
+      date: { gt: new Date() },
     },
   });
+  if (count === 0) {
+    throw new Error("Reserva não encontrada");
+  }
+
+  revalidatePath("/");
   revalidatePath("/bookings");
 };
