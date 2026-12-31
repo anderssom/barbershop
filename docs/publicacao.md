@@ -43,3 +43,5 @@ Se o endereço do site mudar, cadastre o novo também.
 | `tenant/user ... not found`           | O endereço é de outro projeto do Supabase, ou de outra região   |
 | `password authentication failed`      | Senha errada. Crie outra em **Database → Settings** no Supabase |
 | 404 `DEPLOYMENT_NOT_FOUND`            | Nenhuma publicação de produção deu certo ainda                  |
+
+Se a Vercel mostrar **Blocked**, o commit foi assinado por uma conta sem acesso ao projeto. No plano gratuito, repositórios privados só aceitam commits da conta dona. Confira com `git config user.email`.
